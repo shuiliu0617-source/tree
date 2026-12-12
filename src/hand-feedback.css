@@ -1,0 +1,172 @@
+/* 桌面随节日卡对齐，绝对定位不改变首屏标题和按钮的位置。 */
+#hand-feedback {
+  --preview: clamp(76px, 6.25vw, 98px);
+  position: absolute;
+  left: 0;
+  top: calc(100% + clamp(16px, 3.3vh, 38px));
+  width: clamp(280px, 20vw, 338px);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px 12px 12px;
+  pointer-events: none;
+  border: 1px solid #c6dccb3b;
+  border-radius: 18px;
+  background: linear-gradient(118deg, #092931ee, #041b24d9);
+  font-size: clamp(15px, 1.06vw, 19px);
+  line-height: 1.35;
+  letter-spacing: 0.035em;
+  text-align: left;
+  color: #fff5dc;
+  z-index: 2;
+}
+.hand-view {
+  flex: none;
+  position: relative;
+  width: var(--preview);
+  aspect-ratio: 4 / 3;
+  border-radius: 10px;
+  background: #03151ec9;
+  box-shadow: inset 0 0 0 1px #c0d8cf24;
+}
+.hand-view svg,
+.hand-view canvas {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 100%;
+  height: 100%;
+}
+.hand-view svg {
+  display: none;
+  color: #b4d8cc;
+  opacity: 0.77;
+  width: 56%;
+  height: 56%;
+  stroke-width: 1.3;
+}
+#hand-feedback[data-state='waiting'] svg {
+  display: block;
+}
+.hand-copy {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+.hand-label {
+  font-weight: 500;
+  text-wrap: balance;
+}
+.hand-tip {
+  font-size: 0.82em;
+  color: #bad3d1;
+  letter-spacing: 0.08em;
+}
+.hand-track {
+  height: 3px;
+  margin-top: 2px;
+  border-radius: 2px;
+  background: #b7d6d434;
+  overflow: hidden;
+}
+.hand-track span {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  transform-origin: left;
+  transition: transform 85ms linear;
+}
+#hand-feedback[data-state='confirmed'] {
+  border-color: color-mix(in srgb, var(--gold) 48%, transparent);
+}
+#hand-feedback[data-state='confirmed'] .hand-label {
+  color: var(--gold);
+}
+.hand-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (orientation: landscape) and (max-height: 740px) {
+  #hand-feedback {
+    --preview: 60px;
+    top: calc(100% + 12px);
+    padding: 7px 12px 7px 7px;
+    width: 218px;
+    font-size: 13px;
+    gap: 11px;
+    border-radius: 14px;
+  }
+  .hand-copy {
+    gap: 1px;
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  #hand-feedback {
+    --preview: 44px;
+    top: calc(100% + 9px);
+    padding: 4px 10px 4px 4px;
+    width: 188px;
+    border-radius: 12px;
+    font-size: 12px;
+    gap: 9px;
+  }
+  .hand-tip {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 355px) {
+  #hand-feedback {
+    --preview: 36px;
+    padding-block: 2px;
+    top: calc(100% + 4px);
+  }
+}
+/* 竖屏用树冠左侧的空白，保留主操作区和拖动提示。 */
+@media (orientation: portrait), (max-width: 640px) and (min-height: 501px) {
+  #hand-feedback {
+    --preview: clamp(58px, 17.5vw, 90px);
+    top: calc(max(10%, env(safe-area-inset-top) + 49px) + 17.6%);
+    left: max(3.6vw, env(safe-area-inset-left));
+    width: clamp(79px, 23vw, 118px);
+    border-radius: 15px;
+    padding: 8px 6px 9px;
+    flex-direction: column;
+    gap: 7px;
+    text-align: center;
+    font-size: clamp(12px, 3.15vw, 15px);
+    letter-spacing: 0;
+  }
+  .hand-copy {
+    width: 100%;
+    gap: 2px;
+  }
+  .hand-label {
+    min-height: 2.7em;
+    display: grid;
+    place-content: center;
+  }
+  .hand-tip {
+    font-size: 0.9em;
+  }
+  .hand-track {
+    margin: 4px 4px 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 355px) {
+  .intro {
+    top: 48%;
+  }
+  .intro .eyebrow {
+    white-space: nowrap;
+    gap: 10px;
+    font-size: 10px;
+  }
+  .intro .eyebrow span {
+    width: 29px;
+  }
+}

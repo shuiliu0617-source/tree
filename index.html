@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#041822" />
+    <meta name="referrer" content="no-referrer" />
+    <title>掌心成树 · 冬日橱窗</title>
+    <meta
+      name="description"
+      content="送你一棵会变成星沙的圣诞树。轻触屏幕或张开手掌，看看藏在雪夜里的祝福。"
+    />
+    <meta property="og:title" content="掌心成树 · 冬日橱窗" />
+    <meta
+      property="og:description"
+      content="送你一棵会变成星沙的圣诞树。轻触屏幕或张开手掌，看看藏在雪夜里的祝福。"
+    />
+    <meta property="og:type" content="website" />
+    <link rel="canonical" href="https://shuiliu0617-source.github.io/tree/" />
+    <meta property="og:url" content="https://shuiliu0617-source.github.io/tree/" />
+    <meta property="og:image" content="https://shuiliu0617-source.github.io/tree/assets/winter.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="812" />
+    <meta property="og:image:height" content="812" />
+    <meta property="og:image:alt" content="雪夜里，金色灯串点亮松树" />
+    <link rel="modulepreload" href="./vendor/three.core.min.js" />
+    <link rel="modulepreload" href="./vendor/three.module.min.js" />
+    <link rel="modulepreload" href="./config.js" />
+    <link rel="modulepreload" href="./src/main.js" />
+    <link rel="modulepreload" href="./src/scene.js" />
+    <link rel="modulepreload" href="./src/hand-feedback.js" />
+    <link rel="modulepreload" href="./src/metrics.js" />
+    <link rel="modulepreload" href="./src/activity.js" />
+    <link rel="modulepreload" href="./src/gesture.js" />
+    <link rel="modulepreload" href="./src/pose.js" />
+    <link rel="modulepreload" href="./src/winter.js" />
+    <link rel="modulepreload" href="./src/pine.js" />
+    <link rel="modulepreload" href="./src/render.js" />
+    <link rel="modulepreload" href="./vendor/qrcode.mjs" />
+    <link rel="icon" href="./assets/mark.svg" />
+    <link rel="preload" href="./assets/noto-serif-sc.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="./src/style.css" />
+    <link rel="stylesheet" href="./src/hand-feedback.css" />
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="i-hand" viewBox="0 0 24 24">
+        <path
+          d="M6.5 12V6.8a1.5 1.5 0 0 1 3 0v4.4-7.7a1.5 1.5 0 0 1 3 0v7.1-6.1a1.5 1.5 0 0 1 3 0v6.7-4.3a1.55 1.55 0 0 1 3.1 0v7.5c0 4.5-2.3 7.1-6.5 7.1-3.4 0-4.9-1.4-6.4-3.6l-3.5-5.2c-1.1-1.8 1-3.2 2.5-1.9l2.3 2.5M20 2v2m-1-1h2M22 7v1m-.5-.5h1"
+        />
+      </symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24">
+        <path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h4m5 0h9" />
+        <circle cx="8.5" cy="6" r="2.25" />
+        <circle cx="15.5" cy="12" r="2.25" />
+        <circle cx="9.5" cy="18" r="2.25" />
+      </symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" /></symbol>
+      <symbol id="i-collapse" viewBox="0 0 24 24">
+        <path d="M9 4v5H4m16 0h-5V4M4 15h5v5m6 0v-5h5" />
+      </symbol>
+      <symbol id="i-pine" viewBox="0 0 24 24">
+        <path d="M12 2 6.4 9H9l-5 5h3L3 19h18l-4-5h3l-5-5h2.6L12 2Zm0 17v3" />
+      </symbol>
+      <symbol id="i-dust" viewBox="0 0 24 24">
+        <path
+          d="M9.5 4C10.6 10 11 11 16 12c-5 1-5.4 2-6.5 8C8.4 14 8 13 3 12c5-1 5.4-2 6.5-8ZM18 2v6m-3-3h6m-2.5 10v5m-2.5-2.5h5"
+        />
+      </symbol>
+      <symbol id="i-mail" viewBox="0 0 24 24">
+        <rect x="2" y="4.6" width="20" height="15" rx="2.3" />
+        <path d="m3 6 8 6q1 .8 2 0l8-6M3 18l6.4-6.7M21 18l-6.4-6.7" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5" /></symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="m12 2 8 3v6q-.5 7-8 11-7.5-4-8-11V5zM8.5 12l2.5 2.5 4.5-5" />
+      </symbol>
+      <symbol id="i-rotate" viewBox="0 0 32 22">
+        <path
+          d="M10 16.5C5 15.6 1.5 13.6 1.5 11c0-3.4 6.5-6.1 14.5-6.1S30.5 7.6 30.5 11c0 3.2-6.2 6-14 6M20 13l-4 4 4 4M8 13l3.2 3.8L7 20"
+        />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 2v13m-5-5 5 5 5-5M3 15v5h18v-5" />
+      </symbol>
+    </svg>
+    <main id="window">
+      <div class="scenery" aria-hidden="true">
+        <canvas id="winter"></canvas><canvas id="pine"></canvas><canvas id="snow"></canvas>
+      </div>
+      <header>
+        <div class="identity">
+          <img src="./assets/mark.svg" alt="" /><span id="merchant">冬日橱窗</span>
+        </div>
+        <nav aria-label="体验选项">
+          <button class="camera" id="camera" aria-pressed="false" aria-describedby="privacy">
+            <svg><use href="#i-hand" /></svg><span>开启手势</span>
+          </button>
+          <button class="circle" id="fullscreen" title="全屏展示" aria-label="全屏展示">
+            <svg><use href="#i-expand" /></svg>
+          </button>
+          <button
+            class="circle"
+            id="settings"
+            title="体验设置与本地统计"
+            aria-label="体验设置与本地统计"
+            aria-haspopup="dialog"
+          >
+            <svg><use href="#i-sliders" /></svg>
+          </button>
+        </nav>
+      </header>
+      <section class="intro" aria-labelledby="title">
+        <div class="eyebrow" aria-hidden="true"><span></span>WINTER WISHES<span></span></div>
+        <h1 id="title">掌心成树<i aria-hidden="true"></i></h1>
+        <p>握紧拳头，点亮一树星光。<br />张开手掌，散作漫天星沙。</p>
+        <button class="gold" id="open-card" aria-haspopup="dialog">
+          <svg><use href="#i-mail" /></svg>打开节日卡
+        </button>
+      </section>
+      <div id="stage" role="group" aria-label="立体松树，左右拖动或用方向键旋转" tabindex="0"></div>
+      <div id="actions">
+        <div class="switcher" role="group" aria-label="切换形态">
+          <button aria-pressed="true" id="tree">
+            <svg><use href="#i-pine" /></svg>聚成树
+          </button>
+          <button aria-pressed="false" id="sand">
+            <svg><use href="#i-dust" /></svg>散成星沙
+          </button>
+        </div>
+        <span class="hint"
+          ><svg><use href="#i-rotate" /></svg>左右拖动旋转</span
+        >
+      </div>
+      <div id="privacy">
+        <svg><use href="#i-shield" /></svg><span id="status" role="status">摄像头已关闭</span
+        ><span class="privacy-info">仅在本机识别</span>
+      </div>
+      <div id="notice" role="status" hidden></div>
+      <noscript>请在支持 JavaScript 的浏览器中打开这个网页。</noscript>
+    </main>
+    <dialog id="card" aria-labelledby="greeting">
+      <div class="paper">
+        <button class="close" aria-label="关闭节日卡">
+          <svg><use href="#i-close" /></svg>
+        </button>
+        <img src="./assets/mark.svg" class="seal" alt="" />
+        <div class="eyebrow"><span></span>SEASON’S GREETINGS<span></span></div>
+        <h2 id="greeting">节日快乐</h2>
+        <p id="wish"></p>
+        <div id="signature"></div>
+        <div id="activity" hidden>
+          <div id="qr"></div>
+          <p id="qr-label">用另一部手机扫码，或直接查看活动</p>
+          <a class="gold" id="visit" rel="noopener noreferrer" target="_blank">查看活动</a>
+          <p id="end" hidden></p>
+        </div>
+        <p id="sample">本地示例卡</p>
+      </div>
+    </dialog>
+    <dialog id="preferences" aria-labelledby="settings-title">
+      <div class="panel">
+        <button class="close" aria-label="关闭设置">
+          <svg><use href="#i-close" /></svg>
+        </button>
+        <h2 id="settings-title">体验设置</h2>
+        <div class="setting">
+          <label for="motion">减少动态效果</label><input id="motion" type="checkbox" role="switch" />
+        </div>
+        <p>
+          左右拖动或按 ← →
+          旋转。开启手势后，先把一只手完整放入镜头，张掌散开，再握拳聚拢。看到“已识别”就可以换手势，不必把手移开。也可以直接点按切换。
+        </p>
+        <p>
+          仅在点击“开启手势”后请求摄像头权限。画面只在本机识别，不录制、不保存、不上传。关闭手势、切到后台或离开页面时停止摄像头。
+        </p>
+        <p id="config-status"></p>
+        <h3>本地统计</h3>
+        <dl>
+          <div>
+            <dt>有效互动</dt>
+            <dd id="interactions">0</dd>
+          </div>
+          <div>
+            <dt>展开节日卡</dt>
+            <dd id="cards">0</dd>
+          </div>
+          <div>
+            <dt>查看活动点击</dt>
+            <dd id="clicks">0</dd>
+          </div>
+        </dl>
+        <p id="storage"></p>
+        <p>
+          互动按切换形态或旋转次数累计，展开含示例卡。按钮点击仅指“查看活动”。以上均不代表扫码、到店或成交。
+        </p>
+        <button class="gold" id="export">
+          <svg><use href="#i-download" /></svg>导出 CSV
+        </button>
+      </div>
+    </dialog>
+    <script>
+      // 国内移动网络较慢时，避免用户将资源加载误认为按钮失灵。
+      (function () {
+        var status = document.getElementById('notice');
+        function warn(text) {
+          if (document.getElementById('window').hasAttribute('data-renderer')) return;
+          status.hidden = false;
+          status.textContent = text;
+        }
+        setTimeout(function () { warn('正在点亮松树，请稍候…'); }, 2000);
+        setTimeout(function () { warn('加载较慢，请检查网络或刷新页面重试。'); }, 15000);
+      })();
+    </script>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

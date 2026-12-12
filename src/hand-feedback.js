@@ -7,8 +7,8 @@ const chains = [
   [13, 17, 18, 19, 20],
   [17, 0],
 ];
-const names = { tree: '握拳', sand: '张掌' };
-const effects = { tree: '聚成树', sand: '散成星沙' };
+const names = { tree: '张掌', thumb: '点赞', ok: 'OK', fist: '握拳' };
+const effects = { tree: '圣诞树', thumb: '你真棒', ok: '学业有成', fist: '身体健康' };
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 
 function drawHand(ctx, points, positions) {
@@ -45,7 +45,7 @@ function drawHand(ctx, points, positions) {
       ctx.lineTo(positions[chain[i] * 2], positions[chain[i] * 2 + 1]);
   }
   ctx.lineWidth = 3.8;
-  ctx.strokeStyle = '#9fcec8';
+  ctx.strokeStyle = '#f5c691';
   ctx.stroke();
   ctx.beginPath();
   for (let i = 0; i < 21; i++) {
@@ -74,7 +74,7 @@ export function createHandFeedback() {
       <span class="hand-track" aria-hidden="true"><span></span></span>
     </div>
     <span class="hand-announcement" role="status" aria-atomic="true"></span>`;
-  document.querySelector('.intro').append(panel);
+  document.querySelector('.guide').append(panel);
   const canvas = panel.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const label = panel.querySelector('.hand-label');
@@ -112,7 +112,7 @@ export function createHandFeedback() {
       ? names[pose] + '已识别'
       : candidate
         ? '请保持' + names[candidate]
-        : hint || (seen ? '请握拳或张掌' : '请举起一只手');
+        : hint || (seen ? '请保持手势' : '请举起一只手');
     const detail = pose ? effects[pose] : candidate ? '正在确认' : seen ? '手已入镜' : '等待入镜';
     if (label.textContent !== title) label.textContent = title;
     if (tip.textContent !== detail) tip.textContent = detail;

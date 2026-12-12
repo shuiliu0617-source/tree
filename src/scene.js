@@ -1,3 +1,4 @@
+import { createWishes } from './wishes.js';
 import { landscape } from './winter.js';
 import { growPine } from './pine.js';
 import { threeRenderer, flatRenderer, snowfall } from './render.js';
@@ -11,6 +12,8 @@ export function createScene({ onRotate, onSlow }) {
   const snow = snowfall(document.querySelector('#snow'));
   const sky = document.querySelector('#winter');
   const groups = growPine();
+  const wishes = createWishes(document.querySelector('#wish-art'));
+  let formId = 'tree';
   let frame,
     renderer,
     canvas = document.querySelector('#pine');
@@ -96,6 +99,7 @@ export function createScene({ onRotate, onSlow }) {
       mobile,
     };
     landscape(sky, frame);
+    wishes.resize();
     setQuality();
   }
   function measure(now) {
@@ -201,27 +205,37 @@ export function createScene({ onRotate, onSlow }) {
       slow = 0;
     },
     pose(form, gesture = false) {
-      target = form === 'sand' ? 1 : 0;
+      formId = form;
+      const art = ['thumb', 'ok', 'fist'].includes(form);
+      wishes.show(art ? form : null);
+      target = form === 'tree' ? 0 : 1;
+      root.dataset.pose = form;
+      root.classList.toggle('has-art', art);
       transition = {
         from: progress,
         gesture,
         start: performance.now(),
-        duration: Math.max(120, Math.abs(target - progress) * (gesture ? 395 : 950)),
+        duration: Math.max(120, Math.abs(target - progress) * (gesture ? 395 : 770)),
       };
       dirty = true;
     },
     motion(value) {
       reduced = value;
+      wishes.motion(value);
       dirty = true;
       sampleStart = 0;
       samples = 0;
       lastSnow = -Infinity;
     },
     gather(done) {
+      wishes.show(null);
+      root.classList.add('opening');
       opening = { start: performance.now(), done };
       dirty = true;
     },
     restore() {
+      root.classList.remove('opening');
+      if (root.classList.contains('has-art')) wishes.show(formId);
       frozen = false;
       focus = 0;
       dirty = true;

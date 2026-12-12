@@ -1,3 +1,4 @@
+import { chimes } from './music.js';
 import { createHandFeedback } from './hand-feedback.js';
 import { createMetrics } from './metrics.js';
 import { createGestureController } from './gesture.js';
@@ -39,35 +40,53 @@ async function startWindow() {
     if (text) timer = setTimeout(() => ($('notice').hidden = true), 4800);
     else $('notice').hidden = true;
   }
+  const melody = chimes($('music'), notice);
+  const captions = {
+    tree: ['掌心成树', '轻点图标，或开启手势送祝福'],
+    thumb: ['宝贝，你真棒！', '每一次小小的努力，都在闪闪发光'],
+    ok: ['祝你学业有成！', '愿你翻开的每一页，都有新的发现'],
+    fist: ['身体健健康康！', '愿你吃得香、睡得甜，每天都充满活力'],
+    sand: ['漫天星沙', '愿每一颗星，都装着你的心愿'],
+  };
   const feedback = createHandFeedback();
   const controller = createGestureController({
-    onFeedback(data) {
-      if (data.hint === '请举起一只手') data.hint = pose === 'tree' ? '请张开手掌' : '请握紧拳头';
-      feedback.update(data);
-    },
-    onStatus({ state, message }) {
-      const active = state === 'ready' || state === 'starting' || state === 'loading';
+    onFeedback: (data) => feedback.update(data),
+    onStatus({ state, message, progress }) {
+      const loading = state === 'loading',
+        preparing = loading || state === 'starting';
+      const active = preparing || state === 'ready';
+      const retry = state === 'denied' || state === 'unavailable' || state === 'slow';
       $('camera').setAttribute('aria-pressed', String(active));
-      $('camera').querySelector('span').textContent = active ? '关闭手势' : '开启手势';
+      $('camera').querySelector('span').textContent = preparing
+        ? '取消开启'
+        : active
+          ? '关闭手势'
+          : retry
+            ? '重试手势'
+            : '开启手势';
       $('status').textContent =
-        state === 'loading'
-          ? '正在加载手势模型…'
-          : state === 'ready'
-            ? '手势识别中'
-            : state === 'starting'
-              ? '摄像头开启中'
-              : '摄像头已关闭';
+        state === 'ready' ? '手势识别中' : state === 'starting' ? '等待摄像头' : '摄像头已关闭';
       $('privacy').dataset.state = state;
+      $('window').dataset.camera = state;
+      $('loader').hidden = !preparing;
+      $('subtitle').hidden = active;
+      if (preparing) {
+        $('load-label').textContent = loading ? message || '正在准备手势识别' : '请允许使用摄像头';
+        const bar = $('loader').querySelector('progress');
+        if (Number.isFinite(progress)) bar.value = progress;
+        else bar.removeAttribute('value');
+      }
       scene.gestures(state === 'ready');
       if (state === 'ready') {
         feedback.show();
         controller.pause($('preferences').open);
       } else feedback.hide();
       if (
-        (state === 'denied' || state === 'unavailable') &&
-        /MicroMessenger/i.test(navigator.userAgent)
+        retry &&
+        /MicroMessenger/i.test(navigator.userAgent) &&
+        (state === 'denied' || /摄像头/.test(message || ''))
       ) {
-        notice('可直接点下方按钮互动。想用手势，请点微信右上角「···」，选择在浏览器中打开。');
+        notice('微信内未能开启摄像头。可直接点图标，或从右上角「···」选择在浏览器中打开。');
       } else notice(active || state === 'off' ? '' : message);
     },
     onPose: (form) => switchForm(form, true),
@@ -89,18 +108,36 @@ async function startWindow() {
   $('motion').addEventListener('change', (e) => motion(e.target.checked));
 
   function switchForm(form, fromGesture = false) {
-    if (busy || $('preferences').open || form === pose) return;
+    if (busy || $('preferences').open || !captions[form]) return;
+    if (!fromGesture) controller.manual();
+    if (form === pose) return;
     pose = form;
-    for (const id of ['tree', 'sand']) $(id).setAttribute('aria-pressed', String(id === form));
+    for (const id of Object.keys(captions)) $(id).setAttribute('aria-pressed', String(id === form));
+    $('title').textContent = captions[form][0];
+    $('subtitle').textContent = captions[form][1];
+    $('sand').querySelector('span').textContent = form === 'sand' ? '聚成树' : '散成星沙';
+    $('sand')
+      .querySelector('use')
+      .setAttribute('href', form === 'sand' ? '#i-pine' : '#i-dust');
     $('stage').setAttribute(
       'aria-label',
-      (pose === 'tree' ? '立体松树' : '星沙') + '，左右拖动或用方向键旋转',
+      form === 'tree' ? '立体圣诞树，左右拖动或用方向键旋转' : captions[form][0],
     );
-    if (!fromGesture) controller.manual();
+    $('greeting').textContent = form === 'tree' || form === 'sand' ? '圣诞快乐' : captions[form][0];
     scene.pose(form, fromGesture);
+    if (!document.body.classList.contains('reduce') && $('title').animate)
+      $('title').animate(
+        [
+          { opacity: 0.42, transform: 'translateY(5px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: 385, easing: 'ease-out' },
+      );
+    melody(form);
     metrics.record('interactions');
   }
-  for (const id of ['tree', 'sand']) $(id).onclick = () => switchForm(id);
+  for (const id of Object.keys(captions))
+    $(id).onclick = () => switchForm(id === 'sand' && pose === 'sand' ? 'tree' : id);
   $('camera').onclick = () => {
     if (busy) return;
     if (controller.active) controller.stop();
@@ -214,6 +251,7 @@ async function startWindow() {
     controller.stop();
     notice('');
     $('window').inert = true;
+    melody('card');
     scene.gather(() => {
       $('window').inert = false;
       fillActivity();
